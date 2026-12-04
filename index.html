@@ -133,10 +133,25 @@
     document.getElementById("userCode").value="";document.getElementById("loginMsg").className="message";
   });
   function setStatus(value){
-    const el=document.getElementById("status");
-    if(String(value)==="1"){el.className="status done";el.innerHTML='<i class="dot"></i> ส่งงานเรียบร้อย'}
-    else{el.className="status pending";el.innerHTML='<i class="dot"></i> ยังไม่ตรวจ / ไม่ได้ส่งงาน'}
-  }
+    const el = document.getElementById("status");
+
+    if (String(value) === "0") {
+        el.className = "status pending";
+        el.innerHTML = '<i class="dot"></i> ยังไม่ได้ส่งงาน / ยังไม่ได้ตรวจ';
+
+    } else if (String(value) === "1") {
+        el.className = "status pending";
+        el.innerHTML = '<i class="dot"></i> ส่งงานแล้ว / ยังไม่ได้ตรวจ';
+
+    } else if (String(value) === "2") {
+        el.className = "status done";
+        el.innerHTML = '<i class="dot"></i> ตรวจงานแล้ว';
+
+    } else {
+        el.className = "status pending";
+        el.innerHTML = '<i class="dot"></i> ไม่พบสถานะ';
+    }
+}
   function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 </script>
 </body>
