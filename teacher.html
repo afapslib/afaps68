@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b21b6">
+<title>Dashboard ครู | ระบบส่งงานวิดีโอแนะนำหนังสือ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--purple:#6d28d9;--deep:#4c1d95;--bg:#f6f3fc;--ink:#25183a;--muted:#786b89}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Prompt,sans-serif;color:var(--ink)}
+header{background:linear-gradient(115deg,#4c1d95,#6d28d9,#9333ea);color:white;padding:26px max(18px,calc((100% - 1200px)/2))}
+header h1{margin:0;font-size:clamp(21px,3vw,30px)}header p{margin:5px 0 0;color:#e9d5ff;font-size:13px}
+main{width:min(1200px,calc(100% - 28px));margin:26px auto 50px}
+.card{background:white;border:1px solid #eee7f7;border-radius:18px;padding:22px;box-shadow:0 8px 30px #32105c0b}
+.login{max-width:430px;margin:8vh auto}.login h2{margin:0 0 6px}.muted{color:var(--muted);font-size:13px}
+label{display:block;font-size:13px;font-weight:500;margin:15px 0 6px}
+input,select{width:100%;padding:12px 13px;border:1px solid #ded5e9;border-radius:11px;font:inherit;outline:none;background:white}
+input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #6d28d91a}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.primary{background:linear-gradient(100deg,#6d28d9,#9333ea);color:white}.wide{width:100%;margin-top:18px;padding:12px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}.toolbar h2{margin:0;font-size:21px}.logout{background:#fff1f2;color:#be123c}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}
+.stat{padding:17px;border-radius:15px;background:#fff;border:1px solid #eee7f7}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:29px;margin-top:4px}
+.stat.total{border-top:4px solid #7c3aed}.stat.wait{border-top:4px solid #f59e0b}.stat.none{border-top:4px solid #94a3b8}.stat.done{border-top:4px solid #16a34a}
+.filter{display:flex;align-items:end;gap:12px;margin-bottom:16px}.filter>div{width:min(280px,100%)}.filter button{height:45px}
+.table-wrap{overflow:auto;border:1px solid #eee7f7;border-radius:13px}table{width:100%;border-collapse:collapse;min-width:900px;font-size:13px}th,td{padding:12px 11px;border-bottom:1px solid #f0ebf6;text-align:left;vertical-align:middle}th{background:#faf7ff;color:#5b4675;font-weight:600;white-space:nowrap}tbody tr:hover{background:#fcfaff}
+.badge{display:inline-block;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap}.b0{background:#f1f5f9;color:#475569}.b1{background:#fff7ed;color:#9a3412}.b2{background:#dcfce7;color:#166534}
+.review{background:#6d28d9;color:white;padding:7px 11px;font-size:12px}.reviewed{color:#15803d;font-weight:600}.no-link{color:#9ca3af}.link{color:#6d28d9;text-decoration:none}.link:hover{text-decoration:underline}
+.message{display:none;padding:11px 13px;border-radius:10px;margin-top:13px;font-size:13px}.message.err{display:block;background:#fee2e2;color:#991b1b}.message.ok{display:block;background:#dcfce7;color:#166534}
+.empty{text-align:center;color:var(--muted);padding:30px}.hidden{display:none!important}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.toolbar{align-items:flex-start}.filter{align-items:stretch;flex-direction:column}.filter>div{width:100%}.filter button{width:100%}.card{padding:16px}}
+</style></head>
+<body>
+<header><h1>Dashboard ตรวจงานวิดีโอแนะนำหนังสือน่าอ่าน</h1><p>ระบบสำหรับครูผู้สอน · นักเรียนเตรียมทหาร ชั้นปีที่ 2</p></header>
+<main>
+<section id="loginPanel" class="card login">
+<h2>เข้าสู่ระบบครูผู้สอน</h2><div class="muted">กรุณากรอกบัญชีผู้ใช้งานสำหรับครู</div>
+<form id="loginForm"><label>Username</label><input id="username" autocomplete="username" required>
+<label>Password</label><input id="password" type="password" autocomplete="current-password" required>
+<button id="loginBtn" class="primary wide">เข้าสู่ระบบ</button></form><div id="loginMsg" class="message"></div>
+</section>
+<section id="dashboard" class="hidden">
+<div class="toolbar"><div><h2>ภาพรวมการส่งงาน</h2><div class="muted" id="summary">กำลังโหลดข้อมูล...</div></div><button class="logout" id="logoutBtn">ออกจากระบบ</button></div>
+<div class="stats">
+<div class="stat total"><small>นักเรียนทั้งหมด (ตามตัวกรอง)</small><strong id="total">0</strong></div>
+<div class="stat none"><small>ยังไม่ได้ส่งงาน</small><strong id="notSubmitted">0</strong></div>
+<div class="stat wait"><small>ส่งงานแล้ว / รอตรวจ</small><strong id="waitingReview">0</strong></div>
+<div class="stat done"><small>ตรวจงานแล้ว</small><strong id="reviewed">0</strong></div>
+</div>
+<div class="card">
+<div class="filter"><div><label for="platoon">ค้นหา / เลือกตามตอน</label><select id="platoon"><option value="">ทุกตอน</option></select></div><button class="primary" id="refreshBtn">รีเฟรชข้อมูล</button></div>
+<div class="table-wrap"><table><thead><tr><th>ลำดับ</th><th>ชื่อ</th><th>นามสกุล</th><th>ชั้นปี</th><th>ตอน</th><th>เลขที่</th><th>Link ที่ส่งงาน</th><th>สถานะ</th><th>ดำเนินการ</th></tr></thead><tbody id="studentRows"></tbody></table><div id="empty" class="empty hidden">ไม่พบข้อมูลนักเรียนในตอนที่เลือก</div></div>
+<div id="dashMsg" class="message"></div>
+</div></section>
+</main>
+<script>
+const API_URL="PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+let teacherToken="";
+function api(params){return new Promise((resolve,reject)=>{
+ if(API_URL.includes("PASTE_YOUR"))return reject(new Error("กรุณาตั้งค่า API_URL ในไฟล์ teacher.html"));
+ const cb="jsonp_"+Date.now()+"_"+Math.floor(Math.random()*1e6),s=document.createElement("script");
+ const timer=setTimeout(()=>{clean();reject(new Error("เชื่อมต่อระบบไม่สำเร็จ กรุณาลองใหม่"))},15000);
+ function clean(){clearTimeout(timer);delete window[cb];s.remove()}
+ window[cb]=d=>{clean();d&&d.ok?resolve(d):reject(new Error(d?.message||"เกิดข้อผิดพลาด"))};
+ s.onerror=()=>{clean();reject(new Error("ไม่สามารถเชื่อมต่อฐานข้อมูลได้"))};
+ s.src=API_URL+"?"+new URLSearchParams({...params,callback:cb});document.body.appendChild(s);
+})}
+function msg(id,text,type){const e=document.getElementById(id);e.textContent=text;e.className="message "+type}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();const b=document.getElementById("loginBtn");b.disabled=true;b.textContent="กำลังตรวจสอบ...";
+ try{const d=await api({action:"teacherLogin",username:document.getElementById("username").value.trim(),password:document.getElementById("password").value});
+ teacherToken=d.token;document.getElementById("loginPanel").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");await loadDashboard();
+ }catch(err){msg("loginMsg",err.message,"err")}finally{b.disabled=false;b.textContent="เข้าสู่ระบบ"}
+});
+async function loadDashboard(){
+ const platoon=document.getElementById("platoon").value;
+ try{
+ const d=await api({action:"teacherDashboard",token:teacherToken,platoon});
+ document.getElementById("total").textContent=d.counts.total;
+ document.getElementById("notSubmitted").textContent=d.counts.notSubmitted;
+ document.getElementById("waitingReview").textContent=d.counts.waitingReview;
+ document.getElementById("reviewed").textContent=d.counts.reviewed;
+ document.getElementById("summary").textContent=platoon?("แสดงข้อมูลเฉพาะตอน "+platoon):"แสดงข้อมูลนักเรียนทุกตอน";
+ const select=document.getElementById("platoon"),old=select.value;
+ if(select.options.length===1){d.platoons.forEach(p=>{const o=document.createElement("option");o.value=p;o.textContent="ตอน "+p;select.appendChild(o)});select.value=old}
+ const tbody=document.getElementById("studentRows");tbody.innerHTML="";
+ d.students.forEach((s,i)=>{
+ const status=s.status==="2"?'<span class="badge b2">ตรวจงานแล้ว</span>':s.status==="1"?'<span class="badge b1">ส่งแล้ว / รอตรวจ</span>':'<span class="badge b0">ยังไม่ส่งงาน</span>';
+ const link=s.url?`<a class="link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">เปิดวิดีโอ ↗</a>`:'<span class="no-link">ไม่มี Link</span>';
+ let action=s.status==="1"?`<button class="review" data-user="${esc(s.user)}">ตรวจงาน</button>`:s.status==="2"?'<span class="reviewed">✓ ตรวจแล้ว</span>':'—';
+ const tr=document.createElement("tr");tr.innerHTML=`<td>${i+1}</td><td>${esc(s.first)}</td><td>${esc(s.last)}</td><td>${esc(s.year)}</td><td>${esc(s.platoon)}</td><td>${esc(s.number)}</td><td>${link}</td><td>${status}</td><td>${action}</td>`;tbody.appendChild(tr);
+ });
+ document.getElementById("empty").classList.toggle("hidden",d.students.length!==0);
+ document.getElementById("dashMsg").className="message";
+ }catch(err){msg("dashMsg",err.message,"err")}
+}
+document.getElementById("studentRows").addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-user]");if(!b)return;
+ if(!confirm("ยืนยันว่าตรวจงานของนักเรียนรายนี้แล้วใช่หรือไม่?"))return;
+ b.disabled=true;b.textContent="กำลังบันทึก...";
+ try{await api({action:"markReviewed",token:teacherToken,user:b.dataset.user});msg("dashMsg","บันทึกผลการตรวจงานเรียบร้อย","ok");await loadDashboard()}
+ catch(err){msg("dashMsg",err.message,"err");b.disabled=false;b.textContent="ตรวจงาน"}
+});
+document.getElementById("platoon").addEventListener("change",loadDashboard);
+document.getElementById("refreshBtn").addEventListener("click",loadDashboard);
+document.getElementById("logoutBtn").addEventListener("click",()=>{teacherToken="";document.getElementById("dashboard").classList.add("hidden");document.getElementById("loginPanel").classList.remove("hidden");document.getElementById("password").value="";document.getElementById("loginMsg").className="message"});
+</script></body></html>
