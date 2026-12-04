@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6d28d9">
+  <title>ระบบส่งงานวิดีโอแนะนำหนังสือน่าอ่าน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--purple:#6d28d9;--deep:#4c1d95;--lav:#f3e8ff;--ink:#24143b;--muted:#766987}
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;font-family:Prompt,sans-serif;color:var(--ink);background:linear-gradient(135deg,#f5f0ff,#ede9fe 48%,#faf5ff)}
+    .top{padding:30px 18px 76px;background:linear-gradient(120deg,#4c1d95,#6d28d9 58%,#9333ea);color:#fff;text-align:center}
+    .top .tag{display:inline-block;padding:6px 13px;border:1px solid #ffffff55;border-radius:99px;font-size:12px;letter-spacing:.3px;background:#ffffff16}
+    h1{font-size:clamp(22px,4vw,34px);margin:14px 0 5px;font-weight:600}.top p{margin:0;color:#ede9fe;font-size:14px}
+    .wrap{width:min(720px,calc(100% - 28px));margin:-48px auto 40px;position:relative}
+    .card{background:#fff;border:1px solid #eee6fa;border-radius:22px;padding:clamp(20px,4vw,34px);box-shadow:0 18px 55px #4c1d9518}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}.brand-icon{width:48px;height:48px;border-radius:15px;background:var(--lav);display:grid;place-items:center;font-size:24px}.brand strong{display:block;font-size:17px}.brand small{color:var(--muted)}
+    label{display:block;font-size:14px;font-weight:500;margin:17px 0 7px}
+    input{width:100%;border:1px solid #ddd3eb;border-radius:12px;padding:13px 14px;font:inherit;font-size:15px;outline:none;background:#fff}
+    input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #6d28d91a}
+    button{border:0;border-radius:12px;padding:13px 18px;font:inherit;font-weight:600;cursor:pointer;transition:.18s}
+    button:disabled{opacity:.6;cursor:wait}.primary{width:100%;margin-top:18px;color:#fff;background:linear-gradient(100deg,#6d28d9,#9333ea);box-shadow:0 8px 18px #6d28d933}.primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+    .secondary{background:#f3e8ff;color:#6b21a8}.logout{background:#fff1f2;color:#be123c;padding:9px 13px;font-size:13px}
+    .hint{font-size:12px;color:var(--muted);margin:8px 0 0}.hidden{display:none!important}
+    .profile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 22px}
+    .field{padding:12px 14px;background:#faf7ff;border:1px solid #f0e8fa;border-radius:13px;min-width:0}
+    .field span{display:block;color:var(--muted);font-size:12px;margin-bottom:3px}.field b{font-size:15px;overflow-wrap:anywhere}
+    .profile-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .status{display:inline-flex;align-items:center;gap:7px;border-radius:99px;padding:7px 12px;font-size:12px;font-weight:600}
+    .status.done{background:#dcfce7;color:#166534}.status.pending{background:#fff7ed;color:#9a3412}
+    .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+    .urlbox{display:flex;gap:9px}.urlbox input{flex:1;min-width:0}
+    .urlbox button{white-space:nowrap;background:#ede9fe;color:#5b21b6}
+    .message{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:13px;display:none}.message.ok{display:block;background:#dcfce7;color:#166534}.message.err{display:block;background:#fee2e2;color:#991b1b}
+    .foot{text-align:center;color:#887b98;font-size:11px;margin:17px 0 0}
+    @media(max-width:520px){.profile{grid-template-columns:1fr 1fr}.urlbox{display:block}.urlbox button{width:100%;margin-top:9px}.profile-head{align-items:flex-start}.profile-head h2{font-size:19px}}
+  </style>
+</head>
+<body>
+<header class="top">
+  <span class="tag">AFAPS · STUDENT ASSIGNMENT</span>
+  <h1>ระบบส่งงานวิดีโอแนะนำหนังสือน่าอ่าน</h1>
+  <p>นักเรียนเตรียมทหาร ชั้นปีที่ 2</p>
+</header>
+<main class="wrap">
+  <section class="card" id="loginCard">
+    <div class="brand"><div class="brand-icon">📚</div><div><strong>เข้าสู่ระบบส่งงาน</strong><small>กรอกตอนเลขที่ของตนเอง 4 หลัก</small></div></div>
+    <form id="loginForm">
+      <label for="userCode">User (ตอนเลขที่ 4 หลัก)</label>
+      <input id="userCode" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="ตัวอย่าง 0101" required>
+      <p class="hint">ใช้รหัส User ตามข้อมูลที่ลงทะเบียนไว้ในระบบ</p>
+      <button class="primary" id="loginBtn" type="submit">เข้าสู่ระบบ</button>
+    </form>
+    <div id="loginMsg" class="message"></div>
+  </section>
+
+  <section class="card hidden" id="workCard">
+    <div class="profile-head">
+      <div class="brand" style="margin:0"><div class="brand-icon">🎓</div><div><strong>ข้อมูลนักเรียน</strong><small>ตรวจสอบข้อมูลก่อนส่งงาน</small></div></div>
+      <button class="logout" id="logoutBtn" type="button">ออกจากระบบ</button>
+    </div>
+    <div class="profile" id="profile"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <h2 style="font-size:20px;margin:8px 0">ส่ง Link URL ผลงาน</h2>
+      <span id="status" class="status pending"><i class="dot"></i> ยังไม่ส่งงาน</span>
+    </div>
+    <form id="workForm">
+      <label for="workUrl">Link URL วิดีโอแนะนำหนังสือน่าอ่าน</label>
+      <div class="urlbox">
+        <input id="workUrl" type="url" placeholder="https://..." required>
+        <button type="submit" id="saveBtn">Update งาน</button>
+      </div>
+      <p class="hint">สามารถกลับมาแก้ไขหรือเปลี่ยน Link URL ได้ตลอดเวลา</p>
+    </form>
+    <div id="workMsg" class="message"></div>
+    <p class="foot">กรุณาตรวจสอบสิทธิ์การเข้าถึงวิดีโอให้ผู้สอนสามารถเปิดดูได้</p>
+  </section>
+</main>
+<script>
+  // ใส่ URL ของ Google Apps Script Web App ที่ได้จากการ Deploy
+  const API_URL = "https://script.google.com/macros/s/AKfycbyO39Gp74uinwPWEeI4_NKCo7a4SUjRVadM4a5-Oml-Hybz1uwkDhQigYxrNLUlXYr0/exec";
+  let currentUser = "";
+
+  function showMessage(id, text, type){
+    const el=document.getElementById(id); el.textContent=text; el.className="message "+type;
+  }
+  function callApi(params){
+    return new Promise((resolve,reject)=>{
+      if(API_URL.includes("PASTE_YOUR")) return reject(new Error("ยังไม่ได้ตั้งค่า API_URL ในไฟล์ index.html"));
+      const callback="jsonp_"+Date.now()+"_"+Math.floor(Math.random()*100000);
+      const script=document.createElement("script");
+      const timer=setTimeout(()=>{cleanup();reject(new Error("เชื่อมต่อระบบไม่สำเร็จ กรุณาลองใหม่"))},15000);
+      function cleanup(){clearTimeout(timer);delete window[callback];script.remove()}
+      window[callback]=(data)=>{cleanup(); if(data && data.ok) resolve(data); else reject(new Error(data?.message||"เกิดข้อผิดพลาด"))};
+      script.onerror=()=>{cleanup();reject(new Error("ไม่สามารถเชื่อมต่อฐานข้อมูลได้"))};
+      script.src=API_URL+"?"+new URLSearchParams({...params,callback}).toString();
+      document.body.appendChild(script);
+    });
+  }
+  document.getElementById("loginForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const code=document.getElementById("userCode").value.trim();
+    if(!/^\d{4}$/.test(code)){showMessage("loginMsg","กรุณากรอก User เป็นตัวเลข 4 หลัก","err");return}
+    const btn=document.getElementById("loginBtn");btn.disabled=true;btn.textContent="กำลังตรวจสอบ...";
+    try{
+      const data=await callApi({action:"lookup",user:code});
+      currentUser=code;
+      document.getElementById("loginCard").classList.add("hidden");
+      document.getElementById("workCard").classList.remove("hidden");
+      const labels=[["ชื่อ",data.student.first],["นามสกุล",data.student.last],["ชั้นปี",data.student.year],["ตอน",data.student.platoon],["เลขที่",data.student.number]];
+      document.getElementById("profile").innerHTML=labels.map(([k,v])=>`<div class="field"><span>${k}</span><b>${escapeHtml(v)}</b></div>`).join("");
+      document.getElementById("workUrl").value=data.student.url||"";
+      setStatus(data.student.status);
+      document.getElementById("workMsg").className="message";
+    }catch(err){showMessage("loginMsg",err.message,"err")}
+    finally{btn.disabled=false;btn.textContent="เข้าสู่ระบบ"}
+  });
+  document.getElementById("workForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const url=document.getElementById("workUrl").value.trim();
+    if(!/^https?:\/\/.+/i.test(url)){showMessage("workMsg","กรุณากรอก URL ที่ขึ้นต้นด้วย http:// หรือ https://","err");return}
+    const btn=document.getElementById("saveBtn");btn.disabled=true;btn.textContent="กำลังบันทึก...";
+    try{
+      await callApi({action:"update",user:currentUser,url});
+      setStatus(1);showMessage("workMsg","ส่งงานเรียบร้อย","ok");
+    }catch(err){showMessage("workMsg",err.message,"err")}
+    finally{btn.disabled=false;btn.textContent="Update งาน"}
+  });
+  document.getElementById("logoutBtn").addEventListener("click",()=>{
+    currentUser="";document.getElementById("workCard").classList.add("hidden");document.getElementById("loginCard").classList.remove("hidden");
+    document.getElementById("userCode").value="";document.getElementById("loginMsg").className="message";
+  });
+  function setStatus(value){
+    const el=document.getElementById("status");
+    if(String(value)==="1"){el.className="status done";el.innerHTML='<i class="dot"></i> ส่งงานเรียบร้อย'}
+    else{el.className="status pending";el.innerHTML='<i class="dot"></i> ยังไม่ตรวจ / ไม่ได้ส่งงาน'}
+  }
+  function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+</script>
+</body>
+</html>
